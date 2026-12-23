@@ -32,6 +32,16 @@ export const servicesService = {
               imageUrl: normalizeMediaUrl(service.image_url),
               imageAlt: service.image_alt || '',
               pdfUrl: normalizeMediaUrl(service.pdf_url),
+              pdfHistory: Array.isArray(service.pdf_history)
+                ? service.pdf_history.map((doc: any) => ({
+                    id: doc.id,
+                    title: doc.title || '',
+                    year: doc.year,
+                    month: doc.month,
+                    monthName: doc.month_name || '',
+                    pdfUrl: normalizeMediaUrl(doc.pdf_url),
+                  }))
+                : [],
             }))
           : [],
         isActive: apiData.is_active,
@@ -45,6 +55,5 @@ export const servicesService = {
 
   getServices: async (): Promise<any | null> => {
     return servicesService.getServicesPage();
-  }
+  },
 };
-

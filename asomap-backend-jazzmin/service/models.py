@@ -153,3 +153,68 @@ class ServiceInfo(models.Model):
         if self.pdf_file:
             return self.pdf_file.url
         return None
+
+
+class ServiceDocument(models.Model):
+    """
+    Historial de documentos PDF por año y mes para un servicio (ej. Tarifarios)
+    """
+    MONTH_CHOICES = [
+        (1, 'Enero'), (2, 'Febrero'), (3, 'Marzo'), (4, 'Abril'),
+        (5, 'Mayo'), (6, 'Junio'), (7, 'Julio'), (8, 'Agosto'),
+        (9, 'Septiembre'), (10, 'Octubre'), (11, 'Noviembre'), (12, 'Diciembre'),
+    ]
+
+    service = models.ForeignKey(
+        ServiceInfo,
+        on_delete=models.CASCADE,
+        related_name='pdf_history',
+        verbose_name="Servicio"
+    )
+    title = models.CharField(
+        max_length=200,
+        blank=True,
+        null=True,
+        verbose_name="Título (Opcional)",
+        help_text="Ej: Tarifario de Productos y Servicios"
+    )
+    year = models.PositiveIntegerField(
+        verbose_name="Año",
+        help_text="Ej: 2026"
+    )
+    month = models.PositiveSmallIntegerField(
+        choices=MONTH_CHOICES,
+        verbose_name="Mes"
+    )
+    pdf_file = models.FileField(
+        upload_to='services/pdfs/history/',
+        blank=True,
+        null=True,
+        verbose_name="Archivo PDF"
+    )
+    pdf_url = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name="URL externa del PDF"
+    )
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name="Activo"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Documento PDF (Historial)"
+        verbose_name_plural = "Historial de Documentos PDF"
+        ordering = ['-year', '-month', '-created_at']
+
+    def __str__(self):
+        return f"{self.service.title} - {self.get_month_display()} {self.year}"
+
+    @property
+    def file_url(self):
+        if self.pdf_url:
+            return self.pdf_url
+        if self.pdf_file:
+            return self.pdf_file.url
+        return None
