@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import ServicesPage, ServiceInfo
+from .models import ServicesPage, ServiceInfo, ServiceDocument
 
 
 @admin.register(ServicesPage)
@@ -52,6 +52,12 @@ class ServicesPageAdmin(admin.ModelAdmin):
         return super().has_add_permission(request)
 
 
+class ServiceDocumentInline(admin.TabularInline):
+    model = ServiceDocument
+    extra = 1
+    fields = ('year', 'month', 'title', 'pdf_file', 'pdf_url', 'is_active')
+    ordering = ('-year', '-month')
+
 @admin.register(ServiceInfo)
 class ServiceInfoAdmin(admin.ModelAdmin):
     """Admin para información de servicios"""
@@ -100,3 +106,5 @@ class ServiceInfoAdmin(admin.ModelAdmin):
     )
     
     ordering = ['services_page', 'order', 'title']
+
+    inlines = [ServiceDocumentInline]

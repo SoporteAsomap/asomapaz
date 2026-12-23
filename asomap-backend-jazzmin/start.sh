@@ -1,4 +1,4 @@
-#!/bin/bash
+﻿#!/bin/bash
 
 # Script de inicio para Django con migraciones automáticas
 
@@ -20,7 +20,7 @@ wait_for_postgres() {
 # Función para ejecutar migraciones
 run_migrations() {
     echo "🔄 Ejecutando migraciones de Django..."
-    python manage.py migrate --noinput
+    python manage.py migrate service --noinput
     if [ $? -eq 0 ]; then
         echo "✅ Migraciones completadas exitosamente"
     else
@@ -33,7 +33,7 @@ run_migrations() {
 wait_for_postgres
 
 # Ejecutar migraciones
-#run_migrations
+run_migrations
 
 # Recolectar archivos estáticos
 collect_static

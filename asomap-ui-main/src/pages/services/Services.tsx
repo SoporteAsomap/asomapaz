@@ -52,6 +52,11 @@ const Services: React.FC = () => {
     );
   }
 
+  const history = selectedService?.pdfHistory || [];
+  const latestDoc = history.length > 0 ? history[0] : null;
+  const olderDocs = history.length > 1 ? history.slice(1) : [];
+  const mainPdfUrl = latestDoc?.pdfUrl || selectedService?.pdfUrl;
+
   return (
     <div className="bg-gray-50 min-h-screen py-10">
       <div className="container mx-auto px-4">
@@ -139,15 +144,50 @@ const Services: React.FC = () => {
                   />
                 )}
 
-                {selectedService.pdfUrl && (
-                  <a
-                    href={normalizeMediaUrl(selectedService.pdfUrl)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-block bg-primary text-white px-4 py-3 rounded-lg hover:bg-primary-accent transition"
-                  >
-                    Abrir documento
-                  </a>
+                {mainPdfUrl && (
+                  <div className="mb-6">
+                    <a
+                      href={normalizeMediaUrl(mainPdfUrl)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block bg-primary text-white px-5 py-3 rounded-lg font-medium hover:bg-primary-accent transition"
+                    >
+                      {latestDoc
+                        ? `Abrir documento vigente (${latestDoc.monthName} ${latestDoc.year})`
+                        : 'Abrir documento'}
+                    </a>
+                  </div>
+                )}
+
+                {olderDocs.length > 0 && (
+                  <div className="border-t border-gray-200 pt-6 mt-6">
+                    <h3 className="text-lg font-semibold text-primary mb-3">
+                      Historial de documentos anteriores
+                    </h3>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      {olderDocs.map((doc: any) => (
+                        <a
+                          key={doc.id}
+                          href={normalizeMediaUrl(doc.pdfUrl)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex items-center justify-between p-3.5 rounded-lg border border-gray-200 bg-gray-50 hover:border-primary hover:bg-white transition"
+                        >
+                          <div>
+                            <p className="font-semibold text-gray-800">
+                              {doc.monthName} {doc.year}
+                            </p>
+                            {doc.title && (
+                              <p className="text-xs text-gray-500 mt-0.5">{doc.title}</p>
+                            )}
+                          </div>
+                          <span className="text-sm font-semibold text-primary shrink-0 ml-3">
+                            Ver PDF →
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </>
             ) : (
@@ -161,4 +201,3 @@ const Services: React.FC = () => {
 };
 
 export default Services;
-

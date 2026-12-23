@@ -13,9 +13,7 @@ class ServicesPageViewSet(viewsets.ReadOnlyModelViewSet):
     
     def get_queryset(self):
         """Retorna solo la página activa con sus servicios"""
-        return super().get_queryset().prefetch_related(
-            'item_details'
-        ).filter(
+        return super().get_queryset().prefetch_related('item_details__pdf_history').filter(
             is_active=True,
             item_details__is_active=True
         ).distinct()

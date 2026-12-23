@@ -1,18 +1,30 @@
 from rest_framework import serializers
 from typing import Optional, List
-from .models import ServicesPage, ServiceInfo
+from .models import ServicesPage, ServiceInfo, ServiceDocument
 
+
+class ServiceDocumentSerializer(serializers.ModelSerializer):
+    month_name = serializers.CharField(source='get_month_display', read_only=True)
+    pdf_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ServiceDocument
+        fields = ['id', 'title', 'year', 'month', 'month_name', 'pdf_url']
+
+    def get_pdf_url(self, obj) -> Optional[str]:
+        return obj.file_url
 
 class ServiceInfoSerializer(serializers.ModelSerializer):
     """Serializer para información detallada de servicios"""
     image_url = serializers.SerializerMethodField()
     pdf_url = serializers.SerializerMethodField()
+    pdf_history = serializers.SerializerMethodField()
 
     class Meta:
         model = ServiceInfo
         fields = [
             'id', 'title', 'description', 'steps',
-            'image_url', 'image_alt', 'pdf_url'
+            'image_url', 'image_alt', 'pdf_url', 'pdf_history'
         ]
 
     def get_image_url(self, obj) -> Optional[str]:
@@ -20,6 +32,10 @@ class ServiceInfoSerializer(serializers.ModelSerializer):
         return value
 
     def get_pdf_url(self, obj) -> Optional[str]:
+        latest_doc = obj.pdf_history.filter(is_active=True).order_by('-year', '-month', '-created_at').first()
+        if latest_doc and latest_doc.file_url:
+            return latest_doc.file_url
+
         pdf_url = obj.pdf_url() if callable(obj.pdf_url) else obj.pdf_url
         pdf_file_url = obj.pdf_file_url() if callable(obj.pdf_file_url) else obj.pdf_file_url
 
@@ -29,9 +45,14 @@ class ServiceInfoSerializer(serializers.ModelSerializer):
             return pdf_file_url
         return None
 
-    def get_steps(self, obj) -> str:
-        """Retorna los pasos como HTML"""
-        return obj.steps if obj.steps else ""
+
+    def get_pdf_history(self, obj):
+        docs = obj.pdf_history.filter(is_active=True)
+        return ServiceDocumentSerializer(docs, many=True).data
+
+    # def get_steps(self, obj) -> str:
+    #     """Retorna los pasos como HTML"""
+    #     return obj.steps if obj.steps else ""
 
 
 class ServicesPageSerializer(serializers.ModelSerializer):
